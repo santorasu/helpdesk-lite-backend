@@ -1,17 +1,24 @@
-import { Controller , Get, Param, ParseIntPipe } from '@nestjs/common';
-import { TicketsService } from './tickets.service.js';
+import { Body, Controller, Get, Param, ParseIntPipe, Post, Query } from '@nestjs/common';
+import { TicketsService } from './tickets.service.js'
+import { CreateTicketDto } from './dto/create-ticket.dto.js';
+import { FilterTicketsQueryDto } from './dto/filter-tickets-query.dto.js';
 
 @Controller('tickets')
 export class TicketsController {
-   constructor(private readonly ticketsService: TicketsService){}
+    constructor(private readonly ticketsService: TicketsService) { }
 
     @Get()
-    findAll(){
-        return this.ticketsService.findAll();
+    findAll(@Query() filters: FilterTicketsQueryDto) {
+        return this.ticketsService.findAll(filters.status, filters.priority);
     }
 
     @Get(':id')
-    findOne(@Param('id',ParseIntPipe) id: number){
+    findOne(@Param('id', ParseIntPipe) id: number) {
         return this.ticketsService.findOne(id);
+    }
+
+    @Post()
+    create(@Body() createTicketDto: CreateTicketDto) {
+        return this.ticketsService.create(createTicketDto);
     }
 }
